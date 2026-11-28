@@ -168,8 +168,15 @@ def main():
     results = []
     for i, task in enumerate(tasks, 1):
         t0 = time.time()
-        run = run_claude_task(task, a.model) if use_claude else run_openai_task(task, chat)
-        g = grade(task, run)
+        try:
+            run = run_claude_task(task, a.model) if use_claude else run_openai_task(task, chat)
+            g = grade(task, run)
+        except httpx.HTTPError as e:
+            # e.g. a reasoning loop that never ends a turn hits the 1800 s timeout: the task scores 0
+            # instead of aborting the whole run.
+            run = {"calls": [], "answers": [], "world": {}, "tokens": 0}
+            g = {"checks": [{"criterion": f"error: {type(e).__name__}", "ok": False}],
+                 "score": 0.0, "passed": False}
         elapsed = round(time.time() - t0, 1)
         fails = "; ".join(c["criterion"] for c in g["checks"] if not c["ok"])
         print(f"[{i}/{len(tasks)}] {task['id']:18} {g['score']:5.1f}  {elapsed:6.1f}s  "
