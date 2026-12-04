@@ -672,6 +672,27 @@ models:
                  "-b", "2048", "-ub", "2048"]
     max_tokens: 14336
 
+  - name: "Qwen4-35B-A3B UD-Q4_K_M (Remote GTX1060 128k)"
+    type: remote
+    host: "admin@pc1060.intra"
+    # Local split GGUF on pc1060 (file 2 = 11.5 GB engram table, read lazily from SSD via mmap).
+    hf_flag: "-m"
+    hf_repo: "C:/Users/admin/Models/Qwen4-35B-A3B-GGUF/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf"
+    port: 8082
+    # b12992 (Qwen4 support, ggml-org/llama.cpp#33626). 128k: f16 KV needs 6214 MiB of GPU (no fit), q8_0 4855 MiB.
+    # All experts on CPU, mlock'd; --moe-cache-mib made tg slower. pp ~133 t/s, tg ~15 t/s.
+    exe: "~/Downloads/llama-b12992-cuda-12.4/llama-server.exe"
+    ctk: "q8_0"
+    ctv: "q8_0"
+    ctx_size: 131072
+    # Thinking-mode sampling from the HF card: temp 1.0, top_p 0.95, top_k 20, min_p 0.0.
+    temperature: 1.0
+    extra_args: ["-fa", "on", "--jinja", "-np", "1", "-ngl", "99", "--n-cpu-moe", "40",
+                 "-ot", "per_layer_token_embd=CPU", "--load-mode", "mmap+mlock", "--fit", "off",
+                 "-t", "10", "-b", "2048", "-ub", "512",
+                 "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0"]
+    max_tokens: 32768
+
 judge:
   name: "Juez"
   provider: claude-code
