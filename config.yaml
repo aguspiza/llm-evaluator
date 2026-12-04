@@ -680,7 +680,9 @@ models:
     hf_repo: "C:/Users/admin/Models/Qwen4-35B-A3B-GGUF/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf"
     port: 8082
     # b12992 (Qwen4 support, ggml-org/llama.cpp#33626). 128k: f16 KV needs 6214 MiB of GPU (no fit), q8_0 4855 MiB.
-    # All experts on CPU, mlock'd; --moe-cache-mib made tg slower. pp ~133 t/s, tg ~15 t/s.
+    # All experts on CPU, mlock'd; --moe-cache-mib made tg slower. pp ~133 t/s, tg ~15 t/s without MTP.
+    # Built-in MTP, n-max 2 (Unsloth's default), draft KV q4_0 + draft ubatch 128 to save VRAM:
+    # 5609 MiB, tg 17.6-19.0 t/s (61-69% accepted), pp ~99 t/s.
     exe: "~/Downloads/llama-b12992-cuda-12.4/llama-server.exe"
     ctk: "q8_0"
     ctv: "q8_0"
@@ -690,7 +692,9 @@ models:
     extra_args: ["-fa", "on", "--jinja", "-np", "1", "-ngl", "99", "--n-cpu-moe", "40",
                  "-ot", "per_layer_token_embd=CPU", "--load-mode", "mmap+mlock", "--fit", "off",
                  "-t", "10", "-b", "2048", "-ub", "512",
-                 "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0"]
+                 "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0",
+                 "--spec-type", "draft-mtp", "--spec-draft-n-max", "2", "--spec-draft-cpu-moe",
+                 "-ctkd", "q4_0", "-ctvd", "q4_0", "--spec-draft-n-ubatch", "128"]
     max_tokens: 32768
 
 judge:
