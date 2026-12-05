@@ -697,6 +697,43 @@ models:
                  "-ctkd", "q4_0", "-ctvd", "q4_0", "--spec-draft-n-ubatch", "128"]
     max_tokens: 32768
 
+  # openbmb/MiniCPM5-15B-A2.5B (Apache-2.0), official GGUFs local on pc1060; llama.cpp b12992 (card: >= b12847).
+  # 28 full-attention layers x 2 KV heads x 128 -> ~28 KiB/token f16; at 128k a q8_0 KV cache needs 1906 MiB of GPU.
+  # Thinking-mode sampling from the HF card: temp 1.0, top_p 0.95, min_p 0 (the card insists on --min-p 0).
+  - name: "MiniCPM5-15B-A2.5B Q8_0 (Remote GTX1060 128k)"
+    type: remote
+    host: "admin@pc1060.intra"
+    hf_flag: "-m"
+    hf_repo: "C:/Users/admin/Models/MiniCPM5-15B-A2.5B-GGUF/MiniCPM5-15B-A2.5B-Q8_0.gguf"
+    port: 8082
+    # 3 layers of experts on GPU: 5021 MiB (fit-params), pp ~197 t/s, tg ~14.6 t/s.
+    exe: "~/Downloads/llama-b12992-cuda-12.4/llama-server.exe"
+    ctk: "q8_0"
+    ctv: "q8_0"
+    ctx_size: 131072
+    temperature: 1.0
+    extra_args: ["-fa", "on", "--jinja", "-np", "1", "-ngl", "99", "--n-cpu-moe", "25",
+                 "--load-mode", "mmap+mlock", "--fit", "off", "-t", "10", "-b", "2048", "-ub", "512",
+                 "--top-p", "0.95", "--min-p", "0"]
+    max_tokens: 32768
+
+  - name: "MiniCPM5-15B-A2.5B Q4_K_M (Remote GTX1060 128k)"
+    type: remote
+    host: "admin@pc1060.intra"
+    hf_flag: "-m"
+    hf_repo: "C:/Users/admin/Models/MiniCPM5-15B-A2.5B-GGUF/MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
+    port: 8082
+    # 6 layers of experts on GPU: 4850 MiB (fit-params). All experts on CPU with f16 KV: pp ~251, tg ~19.2 t/s.
+    exe: "~/Downloads/llama-b12992-cuda-12.4/llama-server.exe"
+    ctk: "q8_0"
+    ctv: "q8_0"
+    ctx_size: 131072
+    temperature: 1.0
+    extra_args: ["-fa", "on", "--jinja", "-np", "1", "-ngl", "99", "--n-cpu-moe", "22",
+                 "--load-mode", "mmap+mlock", "--fit", "off", "-t", "10", "-b", "2048", "-ub", "512",
+                 "--top-p", "0.95", "--min-p", "0"]
+    max_tokens: 32768
+
 judge:
   name: "Juez"
   provider: claude-code
