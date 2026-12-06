@@ -550,6 +550,23 @@ models:
                  "--repeat-penalty", "1.1"]
     max_tokens: 24576
 
+  # XHToken/Spark-X2.6-1.7B (Apache-2.0, thinking "high" by default), to compare
+  # with LFM3-1.7B: same quant, KV, context and build (llama.cpp supports
+  # spark2_5 since #27868). Sampling from the card: temp 1.0, top_p 0.95, top_k off.
+  - name: "Spark-X2.6-1.7B Q8_0 (Remote pc1060)"
+    type: remote
+    host: "admin@pc1060.intra"
+    hf_repo: "XHToken/Spark-X2.6-1.7B-GGUF:Q8_0"
+    port: 8082
+    exe: "~/Downloads/llama-b12017-bin-win-cuda-12.4-x64/llama-server.exe"
+    ctk: "f16"
+    ctv: "f16"
+    ctx_size: 32768
+    temperature: 1.0
+    extra_args: ["-ngl", "99", "--jinja", "--top-p", "0.95", "--top-k", "0",
+                 "--min-p", "0"]
+    max_tokens: 24576
+
   # sensenova/SenseNova-Loop-9B-Preview (SenseTime, Apache-2.0): Qwen3.5-class
   # hybrid trunk whose layers 4-27 run twice (56 passes, 32 stored). Stock
   # llama.cpp can't load it: fork GuideboardLabs/llama.cpp-sensenova-loop
