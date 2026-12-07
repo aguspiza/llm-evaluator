@@ -714,6 +714,26 @@ models:
                  "-ctkd", "q4_0", "-ctvd", "q4_0", "--spec-draft-n-ubatch", "128"]
     max_tokens: 32768
 
+  - name: "Qwen4-35B-A3B UD-IQ2_XXS (Remote GTX1060 128k)"
+    type: remote
+    host: "admin@pc1060.intra"
+    # File 2 (engram table) is byte-identical to UD-Q4_K_M's, hard-linked on pc1060.
+    hf_flag: "-m"
+    hf_repo: "C:/Users/admin/Models/Qwen4-35B-A3B-GGUF/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf"
+    port: 8082
+    # ~262 MiB per expert layer; 3 layers of experts on GPU: 5074 MiB, pp ~208 t/s, tg ~15.3 t/s
+    # (same tg as Q4_K_M: IQ2 dequant is CPU-bound). MTP gave only tg ~15.5 here, so it is off.
+    exe: "~/Downloads/llama-b12992-cuda-12.4/llama-server.exe"
+    ctk: "q8_0"
+    ctv: "q8_0"
+    ctx_size: 131072
+    temperature: 1.0
+    extra_args: ["-fa", "on", "--jinja", "-np", "1", "-ngl", "99", "--n-cpu-moe", "37",
+                 "-ot", "per_layer_token_embd=CPU", "--load-mode", "mmap+mlock", "--fit", "off",
+                 "-t", "10", "-b", "2048", "-ub", "512",
+                 "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0"]
+    max_tokens: 32768
+
   # openbmb/MiniCPM5-15B-A2.5B (Apache-2.0), official GGUFs local on pc1060; llama.cpp b12992 (card: >= b12847).
   # 28 full-attention layers x 2 KV heads x 128 -> ~28 KiB/token f16; at 128k a q8_0 KV cache needs 1906 MiB of GPU.
   # Thinking-mode sampling from the HF card: temp 1.0, top_p 0.95, min_p 0 (the card insists on --min-p 0).
