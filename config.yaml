@@ -723,13 +723,15 @@ models:
     port: 8082
     # ~262 MiB per expert layer; 3 layers of experts on GPU: 5074 MiB, pp ~208 t/s, tg ~15.3 t/s
     # (same tg as Q4_K_M: IQ2 dequant is CPU-bound). MTP gave only tg ~15.5 here, so it is off.
+    # --load-mode none instead of mmap+mlock (llama.cpp warns about -ot to CPU with mmap):
+    # bench pp512/pp16k 270/272 -> 324/305 t/s, same tg; ~14 GB private RAM.
     exe: "~/Downloads/llama-b12992-cuda-12.4/llama-server.exe"
     ctk: "q8_0"
     ctv: "q8_0"
     ctx_size: 131072
     temperature: 1.0
     extra_args: ["-fa", "on", "--jinja", "-np", "1", "-ngl", "99", "--n-cpu-moe", "37",
-                 "-ot", "per_layer_token_embd=CPU", "--load-mode", "mmap+mlock", "--fit", "off",
+                 "-ot", "per_layer_token_embd=CPU", "--load-mode", "none", "--fit", "off",
                  "-t", "10", "-b", "2048", "-ub", "512",
                  "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0"]
     max_tokens: 32768
