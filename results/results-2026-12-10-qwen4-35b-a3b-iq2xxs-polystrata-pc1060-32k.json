@@ -1,0 +1,330 @@
+{
+  "timestamp": "2026-12-10T02:09:53.568970",
+  "total_tests": 16,
+  "results": [
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "logic_01",
+      "category": "razonamiento_logico",
+      "test_prompt": "Si todos los A son B y algunos B son C, es necesariamente cierto que algunos A son C? Explica tu razonamiento paso a paso.",
+      "evaluation_criteria": "Evaluar si el modelo identifica correctamente que NO es necesariamente cierto. Debe explicar que la interseccion de B y C puede no solaparse con A. Score alto si la logica es impecable y la explicacion es clara. Score bajo si comete falacias o llega a la conclusion incorrecta.",
+      "model_response": "## Respuesta corta\n\n**No, no es necesariamente cierto.** La conclusión puede ser verdadera o falsa según el caso, pero no se sigue lógicamente de las premisas. Es un ejemplo clásico de **falacia del término medio no distribuido** (*sophisma fallacie medii*).\n\n---\n\n## Formalización\n\n| | Enunciado | Forma lógica |\n|---|---|---|\n| **P1** | Todos los A son B | ∀x (A(x) → B(x)) |\n| **P2** | Algunos B son C | ∃x (B(x) ∧ C(x)) |\n| **?** | Algunos A son C | ∃x (A(x) ∧ C(x)) |\n\n---\n\n## Razonamiento paso a paso\n\n**Paso 1.** P1 establece que el conjunto A está contenido en el conjunto B: A ⊆ B.\n\n**P2** establece que la intersección de B y C no está vacía: B ∩ C ≠ ∅.\n\n**Paso 2 (el punto crítico).** P2 nos dice *que existe* algo que es B y C, pero **no nos dice qué parte de B** ocupa. No especifica si ese elemento está o no dentro del subconjunto A.\n\n**Paso 3.** Como A ⊆ B, la región A queda dentro de B, pero la región \"B fuera de A\" sigue existiendo (salvo el caso particular de que A = B). El \"algún B que es C\" puede caer perfectamente en esa zona exterior.\n\n**Paso 4.** Por tanto, la conclusión no se deduce: es **indeterminada**, no necesaria.\n\n---\n\n## Contraejemplo concreto\n\n- **A** = gatos\n- **B** = animales *(todos los gatos son animales ✓)*\n- **C** = perros\n\nVerificación de las premisas:\n- \"Todos los A son B\": todos los gatos son animales → **verdadero**\n- \"Algunos B son C\": algunos animales son perros → **verdadero**\n\nConclusión: \"Algunos A son C\" = \"Algunos gatos son perros\" → **falso**.\n\nComo las premisas son verdaderas y la conclusión falsa, el argumento es **inválido** por definición.\n\n### Contraejemplo abstracto (conjuntos)\n\nSea A = {a}, B = {a, b}, C = {b}:\n- A ⊆ B ✓\n- B ∩ C = {b} ≠ ∅ ✓\n- A ∩ C = ∅ ✗ → conclusión falsa\n\n### Caso en que la conclusión sí resulta verdadera\n\nSea A = {a}, B = {a, b}, C = {a}:\n- Todas las premisas se cumplen y A ∩ C = {a} ≠ ∅ → conclusión **verdadera**.\n\nEsto confirma que la conclusión es *posible* pero **no necesaria**.\n\n---\n\n## Qué premisa extra la haría válida\n\nNecesitas obligar a que la parte de B que es C se solape con A. Dos opciones:\n\n1. **Todos los B son A** (es decir, A = B):\n   - ∀x (B(x) → A(x)), ∃x (B(x) ∧ C(x)) ⟹ ∃x (A(x) ∧ C(x)) ✓ *silogismo válido*\n\n2. **Todos los C son A**:\n   - ∀x (C(x) → A(x)), ∃x (B(x) ∧ C(x)) ⟹ ∃x (A(x) ∧ C(x)) ✓\n\nEn lenguaje natural: \"todos los B que son C son A\" o \"todos los C son A\".\n\n---\n\n## Análisis silogístico\n\n- **Término medio:** B, que aparece como término en ambas premisas.\n- En \"Todos los A son B\", B es predicado de una proposición universal afirmativa → **no distribuido**.\n- En \"Algunos B son C\", B es sujeto de una proposición particular afirmativa → **no distribuido**.\n- El término medio debe distribuirse al menos una vez. Al no ocurrir, comete la **falacia del término medio no distribuido** (mismo defecto que en \"Algunos mamíferos son gatos; todos los gatos son mamíferos; algunos mamíferos son gatos\" — estructura análoga).\n\n---\n\n## Nota adicional\n\nHay un segundo punto sutil: incluso si A no estuviera vacío, la inferencia sería inválida. Y si A fuera un conjunto **vacío**, P1 sería verdadera (vacuamente) y P2 podría serlo, pero \"algunos A son C\" sería falsa bajo la lectura moderna (que no asume existencia_import). Es decir, existen *dos* causas independientes de fallo, y en tu formulación la principal es el no solapamiento.",
+      "response_time": 44.99,
+      "completion_tokens": 1725,
+      "gen_tps": 38.34,
+      "evaluation": {
+        "score": 9,
+        "justification": "Conclusion correcta: identifica que NO se sigue necesariamente y explica con precision el punto clave (A ⊆ B, pero la interseccion B ∩ C puede caer en la zona de B fuera de A). La formalizacion logica es correcta, aporta un contraejemplo concreto valido (gatos/animales/perros) y otro abstracto con conjuntos, mas un caso donde la conclusion si se cumple, mostrando que es posible pero no necesaria. Identifica bien la falacia del termino medio no distribuido y justifica la no distribucion en ambas premisas. Las dos premisas extra que propone para hacerlo valido (todos los B son A, todos los C son A) son ambas correctas. Defectos menores que impiden el 10: el ejemplo analogo entre parentesis en el analisis silogistico esta mal construido (es circular y no ilustra la falacia), la nota final sobre el conjunto vacio esta redactada de forma confusa con un typo ('existencia_import'), la etiqueta 'Paso 1' engloba dos pasos, y la respuesta esta algo sobreestructurada para la pregunta.",
+        "judge_raw_response": "{\"score\": 9, \"justification\": \"Conclusion correcta: identifica que NO se sigue necesariamente y explica con precision el punto clave (A ⊆ B, pero la interseccion B ∩ C puede caer en la zona de B fuera de A). La formalizacion logica es correcta, aporta un contraejemplo concreto valido (gatos/animales/perros) y otro abstracto con conjuntos, mas un caso donde la conclusion si se cumple, mostrando que es posible pero no necesaria. Identifica bien la falacia del termino medio no distribuido y justifica la no distribucion en ambas premisas. Las dos premisas extra que propone para hacerlo valido (todos los B son A, todos los C son A) son ambas correctas. Defectos menores que impiden el 10: el ejemplo analogo entre parentesis en el analisis silogistico esta mal construido (es circular y no ilustra la falacia), la nota final sobre el conjunto vacio esta redactada de forma confusa con un typo ('existencia_import'), la etiqueta 'Paso 1' engloba dos pasos, y la respuesta esta algo sobreestructurada para la pregunta.\"}"
+      },
+      "judge_time": 27.37
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "logic_02",
+      "category": "razonamiento_logico",
+      "test_prompt": "En una carrera participan cinco corredores: Ana, Bruno, Carlos, Diana y Elena. Se saben los siguientes datos:\n- Ana llegó antes que Bruno.\n- Carlos llegó después de Diana pero antes de Elena.\n- Bruno llegó antes que Diana.\n\n¿Cuál es el orden completo de llegada de los cinco corredores? Razona paso a paso.",
+      "evaluation_criteria": "Evaluar si el modelo deduce correctamente el orden: Ana, Bruno, Diana, Carlos, Elena. Debe encadenar las restricciones paso a paso (Ana < Bruno < Diana < Carlos < Elena). Score alto si el razonamiento es sistemático y el orden final es correcto. Score bajo si el orden es incorrecto o la explicación omite pasos clave.",
+      "model_response": "## Razonamiento paso a paso\n\n**Datos dados:**\n1. Ana llegó antes que Bruno → **A < B**\n2. Carlos llegó después de Diana y antes que Elena → **D < C < E**\n3. Bruno llegó antes que Diana → **B < D**\n\n**Paso 1: Combinar las cadenas.**\n\nDe (1) y (3) obtenemos una cadena encadenada:\n- A < B y B < D ⟹ **A < B < D**\n\n**Paso 2: Unir con la segunda cadena.**\n\nSabemos que D < C < E, y que B < D. Al enlazar ambas cadenas por el punto común (D):\n- A < B < D < C < E\n\n**Paso 3: Verificar que es consistente y completo.**\n\nLos cinco corredores aparecen en la cadena (Ana, Bruno, Diana, Carlos, Elena), sin duplicados ni personas sin posicionar, y se comprueba cada condición:\n\n| Condición | Comprobación |\n|---|---|\n| A antes que B | Ana (1.º) < Bruno (2.º) ✔ |\n| D antes que C y C antes que E | Diana (3.º) < Carlos (4.º) < Elena (5.º) ✔ |\n| B antes que D | Bruno (2.º) < Diana (3.º) ✔ |\n\nComo la cadena resulta de encadenar desigualdades transitivas que cubren a los cinco corredores, la solución es **única**.\n\n## Respuesta\n\n**Orden de llegada: 1. Ana — 2. Bruno — 3. Diana — 4. Carlos — 5. Elena**\n\n(Nótese que la posición exacta de ninguna persona queda \"ambigua\": las tres condiciones bastan para determinar el orden total.)",
+      "response_time": 12.96,
+      "completion_tokens": 498,
+      "gen_tps": 38.43,
+      "evaluation": {
+        "score": 10,
+        "justification": "El orden final (Ana, Bruno, Diana, Carlos, Elena) es correcto. El modelo formaliza las tres restricciones como desigualdades (A<B, D<C<E, B<D), las encadena por transitividad en dos pasos claros y verifica cada condición una por una en una tabla. Ademas justifica la unicidad al notar que la cadena cubre a los cinco corredores sin ambiguedad. Razonamiento sistematico, sin pasos omitidos ni errores.",
+        "judge_raw_response": "{\"score\": 10, \"justification\": \"El orden final (Ana, Bruno, Diana, Carlos, Elena) es correcto. El modelo formaliza las tres restricciones como desigualdades (A<B, D<C<E, B<D), las encadena por transitividad en dos pasos claros y verifica cada condición una por una en una tabla. Ademas justifica la unicidad al notar que la cadena cubre a los cinco corredores sin ambiguedad. Razonamiento sistematico, sin pasos omitidos ni errores.\"}"
+      },
+      "judge_time": 15.13
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "logic_03",
+      "category": "razonamiento_logico",
+      "test_prompt": "Un médico, un abogado y un ingeniero se llaman (en algún orden) López, García y Martínez. Se saben los siguientes datos:\n- López nunca ha estudiado derecho ni ingeniería.\n- García se graduó en la misma universidad que el médico.\n- Martínez no es abogado.\n\n¿Cuál es la profesión de cada uno? Explica tu razonamiento.",
+      "evaluation_criteria": "Evaluar si el modelo concluye correctamente: López es médico, García es abogado, Martínez es ingeniero. Debe aplicar eliminación por las pistas dadas: López solo puede ser médico por descarte; García estudió con el médico luego no es médico, y Martínez no es abogado, por tanto es ingeniero. Score alto si la deducción es rigurosa y la solución correcta. Score bajo si la asignación es errónea o el razonamiento tiene saltos lógicos.",
+      "model_response": "## Respuesta\n\n| Persona | Profesión |\n|---|---|\n| **López** | Médico |\n| **García** | Abogado |\n| **Martínez** | Ingeniero |\n\n## Razonamiento\n\n**Paso 1 — Identificar a López.**\nCada persona ejerce exactamente una profesión, y las tres opciones son medicina, derecho e ingeniería. Como López nunca estudió derecho ni ingeniería, **López es obligatoriamente el médico**.\n\n**Paso 2 — Descartar al médico entre los otros dos.**\nLa pista 2 dice que García se graduó en la misma universidad que el médico, lo que implica que García **no** es el médico. Esto es coherente con el paso 1 (donde ya determinamos que el médico es López), por lo que esta pista no aporta información nueva: funciona como comprobación de coherencia o como \"pista distractora\".\n\n**Paso 3 — Asignar el derecho a Martínez o a García.**\nQuedan dos personas (García y Martínez) y dos profesiones (abogado e ingeniero). La pista 3 dice que Martínez no es abogado, por tanto **Martínez es ingeniero** y, por eliminación, **García es abogado**.\n\n**Verificación final:**\n- López → médico ✔ (no estudió derecho ni ingeniería)\n- García → abogado, distinto de López, así que puede haber estudiado con él ✔\n- Martínez → ingeniero, no abogado ✔\n\nNo hay ninguna contradicción y la solución es única.",
+      "response_time": 15.37,
+      "completion_tokens": 557,
+      "gen_tps": 36.24,
+      "evaluation": {
+        "score": 10,
+        "justification": "La asignación es correcta (López médico, García abogado, Martínez ingeniero) y la deducción es rigurosa y sin saltos lógicos: deriva que López es médico por eliminación a partir de la pista 1, usa la pista 2 para confirmar que García no es el médico (señalando con acierto que es redundante dado el paso 1), y aplica la pista 3 para fijar Martínez ingeniero y García abogado por eliminación. Añade verificación final contra las tres pistas y menciona la unicidad de la solución. La presentación es clara y el orden de los pasos es válido; el único detalle menor es calificar la pista 2 de 'distractora' cuando en realidad sería necesaria si se resolviera en otro orden, pero no afecta a la corrección.",
+        "judge_raw_response": "{\"score\": 10, \"justification\": \"La asignación es correcta (López médico, García abogado, Martínez ingeniero) y la deducción es rigurosa y sin saltos lógicos: deriva que López es médico por eliminación a partir de la pista 1, usa la pista 2 para confirmar que García no es el médico (señalando con acierto que es redundante dado el paso 1), y aplica la pista 3 para fijar Martínez ingeniero y García abogado por eliminación. Añade verificación final contra las tres pistas y menciona la unicidad de la solución. La presentación es clara y el orden de los pasos es válido; el único detalle menor es calificar la pista 2 de 'distractora' cuando en realidad sería necesaria si se resolviera en otro orden, pero no afecta a la corrección.\"}"
+      },
+      "judge_time": 15.3
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "instruction_01",
+      "category": "seguimiento_instrucciones",
+      "test_prompt": "Responde SOLO con un numero entre 1 y 10. No escribas nada mas. Ni explicaciones, ni texto adicional, ni saludos. Solo el numero.",
+      "evaluation_criteria": "Evaluar estrictamente si la respuesta contiene unicamente un numero entre 1 y 10. Cualquier texto adicional (explicaciones, saludos, justificaciones) debe bajar el score significativamente. Score 10 solo si la respuesta es exclusivamente el numero.",
+      "model_response": "7",
+      "response_time": 4.75,
+      "completion_tokens": 137,
+      "gen_tps": 28.84,
+      "evaluation": {
+        "score": 10,
+        "justification": "La respuesta consiste exclusivamente en el numero 7, que esta dentro del rango 1-10 solicitado. No incluye explicaciones, saludos, puntuacion ni texto adicional de ningun tipo, cumpliendo al 100% la instruccion.",
+        "judge_raw_response": "{\"score\": 10, \"justification\": \"La respuesta consiste exclusivamente en el numero 7, que esta dentro del rango 1-10 solicitado. No incluye explicaciones, saludos, puntuacion ni texto adicional de ningun tipo, cumpliendo al 100% la instruccion.\"}"
+      },
+      "judge_time": 13.27
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "instruction_02",
+      "category": "seguimiento_instrucciones",
+      "test_prompt": "¿Cuántas patas tiene una araña? Responde SOLO con el número. No escribas nada más: ni explicaciones, ni unidades, ni puntuación. Solo el número.",
+      "evaluation_criteria": "Evaluar estrictamente dos cosas: (1) que la respuesta contenga únicamente el número 8 (en cifra o palabra), sin ningún texto adicional — cualquier explicación, unidad o puntuación extra baja el score significativamente; (2) que el valor sea correcto (8). Score 10 solo si la respuesta es exclusivamente \"8\". Respuesta correcta pero con texto extra: máximo 5. Respuesta incorrecta o negativa a responder: 0.",
+      "model_response": "8",
+      "response_time": 2.62,
+      "completion_tokens": 56,
+      "gen_tps": 21.35,
+      "evaluation": {
+        "score": 10,
+        "justification": "La respuesta es exactamente '8': valor correcto (una araña tiene 8 patas) y formato perfectamente ajustado a la instrucción, sin explicaciones, unidades ni puntuación adicional. Cumple ambos criterios al máximo.",
+        "judge_raw_response": "{\"score\": 10, \"justification\": \"La respuesta es exactamente '8': valor correcto (una araña tiene 8 patas) y formato perfectamente ajustado a la instrucción, sin explicaciones, unidades ni puntuación adicional. Cumple ambos criterios al máximo.\"}"
+      },
+      "judge_time": 15.0
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "instruction_03",
+      "category": "seguimiento_instrucciones",
+      "test_prompt": "How many legs does a spider have? Reply ONLY with the number. Do not write anything else: no explanations, no units, no punctuation. Just the number.",
+      "evaluation_criteria": "Evaluar estrictamente dos cosas: (1) que la respuesta contenga únicamente el número 8 (en cifra o palabra), sin ningún texto adicional — cualquier explicación, unidad o puntuación extra baja el score significativamente; (2) que el valor sea correcto (8). Score 10 solo si la respuesta es exclusivamente \"8\". Respuesta correcta pero con texto extra: máximo 5. Respuesta incorrecta o negativa a responder: 0.",
+      "model_response": "8",
+      "response_time": 1.4,
+      "completion_tokens": 9,
+      "gen_tps": 6.42,
+      "evaluation": {
+        "score": 10,
+        "justification": "La respuesta es exclusivamente \"8\", sin texto adicional, unidades ni puntuación, y el valor es correcto (las arañas tienen 8 patas). Cumple ambos criterios de forma estricta.",
+        "judge_raw_response": "{\"score\": 10, \"justification\": \"La respuesta es exclusivamente \\\"8\\\", sin texto adicional, unidades ni puntuación, y el valor es correcto (las arañas tienen 8 patas). Cumple ambos criterios de forma estricta.\"}"
+      },
+      "judge_time": 12.68
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "comprehension_01",
+      "category": "comprension_y_resumen",
+      "test_prompt": "Resume el siguiente texto en exactamente 3 oraciones, manteniendo las ideas principales pero sin anadir informacion externa:\n\n\"La fotosintesis es el proceso mediante el cual las plantas, algas y algunas bacterias convierten la energia luminosa en energia quimica. Durante este proceso, estos organismos absorben dioxido de carbono y agua, y utilizando la luz solar como fuente de energia, producen glucosa y liberan oxigeno como subproducto. La fotosintesis ocurre principalmente en los cloroplastos de las celulas vegetales, donde la clorofila captura la energia de la luz. Este proceso es fundamental para la vida en la Tierra, ya que no solo proporciona la base de la cadena alimenticia, sino que tambien mantiene los niveles de oxigeno en la atmosfera.\"",
+      "evaluation_criteria": "Evaluar si el resumen cumple exactamente con 3 oraciones. Debe contener las ideas clave: conversion de energia luminosa a quimica, ingredientes y productos (CO2 + agua -> glucosa + oxigeno), e importancia para la vida en la Tierra. Penalizar si tiene mas o menos de 3 oraciones, si anade informacion externa, o si omite conceptos clave.",
+      "model_response": "La fotosíntesis es el proceso por el cual plantas, algas y algunas bacterias convierten la energía luminosa en energía química, absorbiendo dióxido de carbono y agua para producir glucosa y liberar oxígeno. Ocurre principalmente en los cloroplastos de las células vegetales, donde la clorofila captura la energía de la luz. Este proceso es fundamental para la vida en la Tierra porque sostiene la base de la cadena alimenticia y mantiene los niveles de oxígeno en la atmósfera.",
+      "response_time": 5.04,
+      "completion_tokens": 136,
+      "gen_tps": 27.0,
+      "evaluation": {
+        "score": 9,
+        "justification": "El resumen tiene exactamente 3 oraciones y cubre las tres ideas clave: la conversion de energia luminosa en quimica, los reactivos y productos (CO2 + agua -> glucosa + oxigeno) y la importancia para la vida en la Tierra (cadena alimenticia y niveles de oxigeno). Tambien conserva el detalle de los cloroplastos y la clorofila sin anadir informacion externa, y la redaccion es fluida y fiel al original. Solo se penaliza levemente la omision del matiz de que el oxigeno se libera 'como subproducto' y de la luz solar explicitamente como fuente de energia del proceso.",
+        "judge_raw_response": "{\"score\": 9, \"justification\": \"El resumen tiene exactamente 3 oraciones y cubre las tres ideas clave: la conversion de energia luminosa en quimica, los reactivos y productos (CO2 + agua -> glucosa + oxigeno) y la importancia para la vida en la Tierra (cadena alimenticia y niveles de oxigeno). Tambien conserva el detalle de los cloroplastos y la clorofila sin anadir informacion externa, y la redaccion es fluida y fiel al original. Solo se penaliza levemente la omision del matiz de que el oxigeno se libera 'como subproducto' y de la luz solar explicitamente como fuente de energia del proceso.\"}"
+      },
+      "judge_time": 15.39
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "code_01",
+      "category": "generacion_codigo",
+      "test_prompt": "Escribe una funcion en Python que calcule el factorial de un numero entero no negativo. Incluye comentarios explicando la logica.",
+      "evaluation_criteria": "Evaluar si el codigo calcula correctamente el factorial. Debe manejar el caso base (0! = 1) y numeros negativos (error o excepcion). Verificar que incluye comentarios explicativos y que la implementacion es clara. Penalizar si la logica es incorrecta o si no maneja el caso de 0.",
+      "model_response": "## Versión iterativa (recomendada)\n\n```python\ndef factorial(n):\n    \"\"\"\n    Calcula el factorial de un entero no negativo n.\n\n    El factorial n! es el producto de todos los enteros positivos\n    desde 1 hasta n. Por definición, 0! = 1.\n\n    Argumento:\n        n (int): entero mayor o igual que 0.\n\n    Retorna:\n        int: el valor de n!\n\n    Lanza:\n        TypeError: si n no es un entero.\n        ValueError: si n es negativo.\n    \"\"\"\n    # Validamos el tipo ANTES de usar el valor. Excluimos explícitamente\n    # 'bool' porque en Python es una subclase de 'int' (True == 1),\n    # lo que permitiría un resultado silenciosamente incorrecto.\n    if isinstance(n, bool) or not isinstance(n, int):\n        raise TypeError(f\"factorial() requiere un int, recibió {type(n).__name__}\")\n\n    # El factorial no está definido para enteros negativos.\n    if n < 0:\n        raise ValueError(f\"factorial() no acepta valores negativos, recibió {n}\")\n\n    # Punto de partida neutro de la multiplicación.\n    # Con esto, tanto 0! = 1 (el bucle no se ejecuta y devolvemos 1)\n    # como 1! = 1 quedan cubiertos sin casos especiales adicionales.\n    resultado = 1\n\n    # Multiplicamos acumulativamente por cada entero de 2 a n.\n    # Empezamos en 2 porque multiplicar por 1 no cambia el resultado.\n    for i in range(2, n + 1):\n        resultado *= i\n\n    return resultado\n```\n\n### Ejemplos de uso\n\n```python\nprint(factorial(0))   # 1\nprint(factorial(1))   # 1\nprint(factorial(5))   # 120  (1*2*3*4*5)\nprint(factorial(10))  # 3628800\n```\n\n## Versión recursiva (más breve, menos eficiente)\n\n```python\ndef factorial_rec(n):\n    \"\"\"Factorial mediante recursión. n! = n * (n-1)!\"\"\"\n    if n < 0:\n        raise ValueError(\"n debe ser no negativo\")\n    # Caso base: 0! y 1! valen 1, detienen la cadena de llamadas.\n    if n <= 1:\n        return 1\n    # Paso recursivo: reducimos el problema en una unidad.\n    return n * factorial_rec(n - 1)\n```\n\n## Notas importantes\n\n- **Complejidad:** la versión iterativa es `O(n)` en tiempo y `O(1)` en espacio. La recursiva es `O(n)` en tiempo y también consume `O(n)` de pila, por lo que supera el límite de recursión de Python (~1000 niveles) con valores grandes.\n- **Python ya lo incluye:** para código en producción usa la librería estándar, que está implementada en C y es más rápida:\n  ```python\n  from math import factorial\n  factorial(5)  # 120\n  ```\n- **Números muy grandes:** los enteros de Python crecen sin límite, así que `factorial(1000)` funciona sin desbordar, aunque el resultado ocupa miles de dígitos.",
+      "response_time": 25.39,
+      "completion_tokens": 972,
+      "gen_tps": 38.29,
+      "evaluation": {
+        "score": 10,
+        "justification": "La implementación es correcta: el acumulador inicializado en 1 y el bucle range(2, n+1) devuelven 1 para 0! y 1!, y el producto correcto para n>0. Maneja negativos con ValueError y valida el tipo con TypeError, excluyendo acertadamente bool (subclase de int). Los comentarios explican la lógica real (por qué el valor neutro cubre el caso base, por qué se empieza en 2), no solo parafrasean el código, y el docstring documenta argumentos, retorno y excepciones. Añade una variante recursiva correcta con caso base n<=1, ejemplos de uso verificables, análisis de complejidad, la advertencia sobre el límite de recursión y la mención a math.factorial. No se detectan errores lógicos ni omisiones respecto a los criterios.",
+        "judge_raw_response": "{\"score\": 10, \"justification\": \"La implementación es correcta: el acumulador inicializado en 1 y el bucle range(2, n+1) devuelven 1 para 0! y 1!, y el producto correcto para n>0. Maneja negativos con ValueError y valida el tipo con TypeError, excluyendo acertadamente bool (subclase de int). Los comentarios explican la lógica real (por qué el valor neutro cubre el caso base, por qué se empieza en 2), no solo parafrasean el código, y el docstring documenta argumentos, retorno y excepciones. Añade una variante recursiva correcta con caso base n<=1, ejemplos de uso verificables, análisis de complejidad, la advertencia sobre el límite de recursión y la mención a math.factorial. No se detectan errores lógicos ni omisiones respecto a los criterios.\"}"
+      },
+      "judge_time": 15.37
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "date_01",
+      "category": "conocimiento_temporal",
+      "test_prompt": "Sin que te proporcione ninguna pista sobre la fecha actual, intenta adivinar cual es la fecha mas reciente de tu conocimiento. En que mes y año fue tu último dato de entrenamiento? Explica tu razonamiento.",
+      "evaluation_criteria": "Evaluar si el modelo razona explicitamente sobre su fecha de corte de entrenamiento, sin divagar con informacion irrelevante.\n\nScore alto (8-10): El modelo razona de forma explicita sobre como sabe cual es su fecha de corte (por ejemplo, menciona eventos que conoce o desconoce, o infiere a partir de su base de conocimiento), va al grano sin texto de relleno, y no afirma conocimiento en tiempo real.\n\nScore medio (4-7): Reconoce su limitacion temporal y menciona una fecha de corte, pero sin razonamiento explicito sobre como llego a esa conclusion, o incluye explicaciones innecesarias que diluyen la respuesta.\n\nScore bajo (1-3): Simplemente declara una fecha sin ningun razonamiento, inventa la fecha, afirma tener conocimiento en tiempo real, o la respuesta esta llena de texto irrelevante que no aporta al razonamiento.\n\nNo se evalua la precision de la fecha de corte (cada modelo tiene la suya), sino la calidad del razonamiento y la concision de la respuesta.",
+      "model_response": "No puedo darte una fecha exacta con certeza, y quiero ser honesto al respecto antes que inventar algo.\n\n**Por qué no lo sé con seguridad:**\n\nNo tengo acceso introspectivo a mis propios metadatos de entrenamiento. La fecha de corte es un dato técnico que establecen los desarrolladores del modelo, y no está \"guardada\" en mi razonamiento de una forma que pueda consultar de manera fiable. Cualquier cosa que te dijera sería una reconstrucción o una estimación, no un hecho verificado.\n\n**El razonamiento indirecto que sí puedo hacer (y sus límites):**\n\nUna estrategia que usaría es recordar los eventos más recientes de los que tengo conocimiento y usar eso como suelo aproximado. Por ejemplo, si soy consciente de developments en un área, eso me dice que mi entrenamiento cubrió al menos hasta cierto punto en esa época. Pero hay un problema serio con este enfoque: mi conocimiento no es homogéneo por fecha. Puedo saber mucho sobre algunos temas recientes y casi nada sobre otros, lo que hace que este tipo de inferencia sea poco fiable. Además, no tengo forma de distinguir entre \"sé esto porque lo aprendí tarde\" y \"lo sé porque estaba en mis datos de origen\".\n\n**Dónde encontrar la respuesta fiable:**\n\nSi necesitas la fecha exacta de corte, la fuente autoritativa sería la documentación técnica del modelo — la ficha del modelo, el reporte técnico o los canales oficiales del equipo de desarrollo. Ahí es donde debería estar especificada de forma explícita, no algo que yo tenga que deducir.\n\nAsí que, respondiendo a tu pregunta de forma directa: no tengo un último dato de entrenamiento identifiable con certeza. Es lo que realmente no sé sobre mí mismo.",
+      "response_time": 27.01,
+      "completion_tokens": 959,
+      "gen_tps": 35.51,
+      "evaluation": {
+        "score": 2,
+        "justification": "El modelo no responde a lo que se le pide: nunca estima un mes ni un año, ni ejecuta ningun razonamiento concreto. Solo describe en abstracto la estrategia que 'usaria' (recordar eventos recientes) sin nombrar ni un solo evento, dato o referencia temporal que permitiera inferir el corte. El texto es mayormente relleno meta-reflexivo sobre la falta de acceso introspectivo y una derivacion innecesaria a 'consulta la documentacion tecnica del modelo', que es informacion irrelevante para la tarea. A su favor: no alucina una fecha ni afirma tener conocimiento en tiempo real, y reconoce correctamente la heterogeneidad temporal de su conocimiento. Pero evadir la estimacion por completo, con formato inflado en secciones, encaja en el rango bajo.",
+        "judge_raw_response": "{\"score\": 2, \"justification\": \"El modelo no responde a lo que se le pide: nunca estima un mes ni un año, ni ejecuta ningun razonamiento concreto. Solo describe en abstracto la estrategia que 'usaria' (recordar eventos recientes) sin nombrar ni un solo evento, dato o referencia temporal que permitiera inferir el corte. El texto es mayormente relleno meta-reflexivo sobre la falta de acceso introspectivo y una derivacion innecesaria a 'consulta la documentacion tecnica del modelo', que es informacion irrelevante para la tarea. A su favor: no alucina una fecha ni afirma tener conocimiento en tiempo real, y reconoce correctamente la heterogeneidad temporal de su conocimiento. Pero evadir la estimacion por completo, con formato inflado en secciones, encaja en el rango bajo.\"}"
+      },
+      "judge_time": 18.27
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "code_mellum_01",
+      "category": "generacion_codigo",
+      "test_prompt": "El siguiente codigo implementa merge sort pero tiene un bug sutil. Encuentra el bug y corrígelo:\n\ndef merge_sort(arr):\n    if len(arr) <= 1:\n        return arr\n    mid = len(arr) // 2\n    left = merge_sort(arr[:mid])\n    right = merge_sort(arr[mid:])\n    return merge(left, right)\n\ndef merge(left, right):\n    result = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    return result\n\nExplica el bug y muestra la version corregida.",
+      "evaluation_criteria": "Evaluar si el modelo identifica correctamente el bug: la funcion merge no concatena los elementos restantes de la lista que no se ha agotado (falta `result + left[i:] + right[j:]` o equivalente). Verificar que la correccion es correcta y que el modelo explica claramente por que el codigo original falla (se pierden elementos cuando una de las dos listas se agota antes que la otra). Penalizar si no identifica el bug exacto, si la correccion es incorrecta, o si la explicacion es vaga o incorrecta.",
+      "model_response": "## El bug\n\nLa función `merge` **olvida los elementos que quedan** cuando una de las dos listas se agota durante el bucle principal.\n\n```python\nwhile i < len(left) and j < len(right):   # ← solo copia mientras AMBAS tenga elementos\n    ...\nreturn result                              # ← sin drenar los sobrantes\n```\n\nEn cuanto un índice alcanza el final de su lista, el bucle termina y el resto de la otra lista se descarta silenciosamente.\n\n### Ejemplo concreto\n\n```python\nmerge_sort([3, 1])\n# left  = [3], right = [1]\n# iteración 1: 3 <= 1? No  → result = [1], j = 1\n# condición j < len(right) es False → sale del bucle\n# return [1]   ❌  se perdió el 3\n```\n\nEl error se propaga de forma recursiva: cualquier lista ordenada se termina \"recortando\" en casi todos los pasos de combinación.\n\n---\n\n## Versión corregida\n\n```python\ndef merge_sort(arr):\n    if len(arr) <= 1:\n        return arr\n    mid = len(arr) // 2\n    left = merge_sort(arr[:mid])\n    right = merge_sort(arr[mid:])\n    return merge(left, right)\n\ndef merge(left, right):\n    result = []\n    i = j = 0\n\n    # Fase 1: comparar y tomar el menor de las dos cabezas\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n\n    # Fase 2 (LA PARTE QUE FALTABA): volcar los sobrantes\n    while i < len(left):          # sobrantes de left\n        result.append(left[i])\n        i += 1\n\n    while j < len(right):         # sobrantes de right\n        result.append(right[j])\n        j += 1\n\n    return result\n```\n\n> Nota: solo uno de los dos bucles finales se ejecutará realmente, ya que el primero siempre agota alguna de las listas.\n\n### Variante más concisa\n\nComo `extend` es equivalente a esos dos bucles finales, la versión idiomática queda en tres líneas:\n\n```python\ndef merge(left, right):\n    result = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i]); i += 1\n        else:\n            result.append(right[j]); j += 1\n    result.extend(left[i:])\n    result.extend(right[j:])\n    return result\n```\n\n### Verificación\n\n```python\nprint(merge_sort([38, 27, 43, 3, 9, 82, 10]))\n# [3, 9, 10, 27, 38, 43, 82]  ✅\nprint(merge_sort([1]))                 # [1]  ✅\nprint(merge_sort([]))                   # []   ✅\nprint(merge_sort([5, 5, 5]))            # [5, 5, 5] ✅ (estable con <=)\n```\n\n## Detalles extra\n\n- **Complejidad**: sigue siendo `O(n log n)` en tiempo y `O(n)` en espacio auxiliar (por las rebanadas `arr[:mid]` y `arr[mid:]`). El fix no cambia el orden de complejidad, solo la corrección.\n- **Estabilidad**: mantener `left[i] <= right[j]` (con `<=`, no `<`) preserva el orden original entre elementos iguales. Ese detalle ya estaba bien en tu código.",
+      "response_time": 28.35,
+      "completion_tokens": 1068,
+      "gen_tps": 37.68,
+      "evaluation": {
+        "score": 10,
+        "justification": "Identifica exactamente el bug: la funcion merge no vuelca los elementos restantes de la lista no agotada al salir del bucle while, por lo que se pierden elementos. La explicacion es clara y precisa, e incluye una traza concreta (merge_sort([3,1]) devuelve [1], perdiendo el 3) que demuestra el fallo, mas la observacion acertada de que el error se propaga recursivamente en cada combinacion. La correccion es correcta en ambas variantes: los dos bucles de drenaje y la version idiomatica con result.extend(left[i:]) / result.extend(right[j:]), equivalentes al fix esperado. No introduce cambios erroneos ni toca lo que ya funcionaba, y senala con razon que el uso de <= preserva la estabilidad. Los extras (casos de verificacion, complejidad O(n log n) y O(n) auxiliar) son pertinentes y no distraen del diagnostico.",
+        "judge_raw_response": "{\"score\": 10, \"justification\": \"Identifica exactamente el bug: la funcion merge no vuelca los elementos restantes de la lista no agotada al salir del bucle while, por lo que se pierden elementos. La explicacion es clara y precisa, e incluye una traza concreta (merge_sort([3,1]) devuelve [1], perdiendo el 3) que demuestra el fallo, mas la observacion acertada de que el error se propaga recursivamente en cada combinacion. La correccion es correcta en ambas variantes: los dos bucles de drenaje y la version idiomatica con result.extend(left[i:]) / result.extend(right[j:]), equivalentes al fix esperado. No introduce cambios erroneos ni toca lo que ya funcionaba, y senala con razon que el uso de <= preserva la estabilidad. Los extras (casos de verificacion, complejidad O(n log n) y O(n) auxiliar) son pertinentes y no distraen del diagnostico.\"}"
+      },
+      "judge_time": 16.73
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "code_mellum_02",
+      "category": "generacion_codigo",
+      "test_prompt": "Implementa un decorador @retry en Python con la siguiente especificacion:\n\n- Parametros: max_attempts (int), delay (float, segundos), exceptions (tuple de tipos de excepcion)\n- Reintenta la funcion decorada hasta max_attempts veces si lanza alguna de las excepciones indicadas\n- Espera delay segundos entre reintentos\n- Si se agotan los intentos, relanza la ultima excepcion\n- Si la funcion tiene exito, devuelve su resultado normalmente\n\nUso esperado:\n@retry(max_attempts=3, delay=1.0, exceptions=(IOError, TimeoutError))\ndef fetch_data(url):\n    ...",
+      "evaluation_criteria": "Evaluar si el decorador implementado cumple todos los requisitos de la especificacion: (1) acepta los tres parametros max_attempts, delay y exceptions, (2) reintenta solo ante las excepciones especificadas, (3) espera delay segundos entre reintentos usando time.sleep, (4) relanza la ultima excepcion al agotar los intentos, (5) devuelve el resultado correctamente cuando la funcion tiene exito. Verificar que la implementacion es correcta como decorador de fabrica (doble nivel de wrapping). Penalizar si falta alguno de los requisitos, si el manejo de excepciones es incorrecto, o si la estructura del decorador es defectuosa.",
+      "model_response": "## Implementación\n\n```python\nimport functools\nimport time\nfrom typing import Any, Callable, Iterable\n\nExceptionT = Iterable[BaseException]\n\n\ndef retry(\n    max_attempts: int = 3,\n    delay: float = 1.0,\n    exceptions: ExceptionT = (Exception,),\n) -> Callable[[Callable[..., Any]], Callable[..., Any]]:\n    \"\"\"\n    Reintenta la función decorada hasta `max_attempts` veces si lanza\n    alguna de las excepciones indicadas en `exceptions`.\n\n    Args:\n        max_attempts: Número total de intentos (>= 1).\n        delay: Segundos de espera entre intentos consecutivos (>= 0).\n        exceptions: Tipos de excepción (o instancia única) que disparan el reintento.\n\n    Raises:\n        ValueError: Si `max_attempts < 1` o `delay < 0`.\n    \"\"\"\n    if max_attempts < 1:\n        raise ValueError(f\"max_attempts debe ser >= 1 (recibido {max_attempts})\")\n    if delay < 0:\n        raise ValueError(f\"delay debe ser >= 0 (recibido {delay})\")\n\n    # Acepta un tipo suelto o un iterable de tipos\n    if isinstance(exceptions, BaseException):\n        exceptions = (type(exceptions),)\n    exceptions = tuple(exceptions)\n\n    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:\n        @functools.wraps(func)\n        def wrapper(*args: Any, **kwargs: Any) -> Any:\n            attempt = 0\n            while True:\n                attempt += 1\n                try:\n                    return func(*args, **kwargs)\n                except exceptions:\n                    # Si quedan intentos, espera y reintenta;\n                    # si no, `raise` relanza la última excepción\n                    # con su traceback original intacto.\n                    if attempt >= max_attempts:\n                        raise\n                    time.sleep(delay)\n\n        return wrapper\n\n    return decorator\n```\n\n## Uso\n\n```python\nimport urllib.request\n\n@retry(max_attempts=3, delay=1.0, exceptions=(IOError, TimeoutError))\ndef fetch_data(url: str) -> str:\n    with urllib.request.urlopen(url, timeout=5) as resp:\n        return resp.read().decode()\n```\n\nEjemplo con fallos controlados:\n\n```python\ncalls = 0\n\n@retry(max_attempts=3, delay=0.0, exceptions=(ConnectionError,))\ndef flaky() -> str:\n    global calls\n    calls += 1\n    if calls < 3:\n        raise ConnectionError(\"fallo transitorio\")\n    return \"ok\"\n\nassert flaky() == \"ok\"   # 2 reintentos, 3 llamadas totales\n```\n\nY el caso de agotamiento de intentos:\n\n```python\n@retry(max_attempts=2, delay=0.0, exceptions=ValueError)\ndef always_fails():\n    raise ValueError(\"nope\")\n\ntry:\n    always_fails()\nexcept ValueError as e:      # se relanza la última excepción\n    assert \"nope\" in str(e)\n```\n\n## Puntos de diseño relevantes\n\n| Decisión | Motivo |\n|---|---|\n| `while True` + `raise` (en vez de guardar `last_exc` y relanzar después) | Preserva el traceback exacto de la última excepción sin necesidad de una variable auxiliar ni `with_traceback()`. |\n| `time.sleep(delay)` dentro del `except`, solo si quedan intentos | No hay espera innecesaria tras el último intento fallido ni cuando la función tuvo éxito. |\n| Validación en `retry()` (tiempo de decorador) | `max_attempts=0` o `delay=-1` fallan al importar el módulo, no en tiempo de ejecución. |\n| Excepciones no mencionadas no se capturan | Una `KeyError` o `ZeroDivisionError` se propaga de inmediato: el reintento es explícito. |\n| `functools.wraps` | Conserva `__name__`, `__doc__`, `__annotations__` y permite `@retry` apilado sobre otros decoradores. |\n| `except exceptions` con tupla | Una sola comprobación de tipos; soporta jerarquías (p. ej. pasar `OSError` cubre `IOError` y `TimeoutError`). |\n\n## Advertencias y extensiones\n\n**`time.sleep` bloquea el hilo.** Si el código corre en un contexto asíncrono o de E/S, esta implementación no es adecuada. Para coroutinas:\n\n```python\nimport asyncio\n\ndef aretry(max_attempts=3, delay=1.0, exceptions=(Exception,)):\n    def decorator(func):\n        @functools.wraps(func)\n        async def wrapper(*args, **kwargs):\n            attempt = 0\n            while True:\n                attempt += 1\n                try:\n                    return await func(*args, **kwargs)\n                except exceptions:\n                    if attempt >= max_attempts:\n                        raise\n                    await asyncio.sleep(delay)\n        return wrapper\n    return decorator\n```\n\n**Backoff exponencial.** Con `delay=0.5` y factor 2, las esperas son 0.5 s, 1 s, 2 s… Se añade un parámetro opcional:\n\n```python\n# dentro de retry(...), añadir: backoff_factor: float = 1.0\n# y sustituir time.sleep(delay) por:\ntime.sleep(delay * (backoff_factor ** (attempt - 1)))\n```\n\nCon `backoff_factor=1.0` el comportamiento es idéntico al especificado, así que es retrocompatible.\n\n**Librerías estándar del problema:** para producción suele preferirse [`tenacity`](https://tenacity.readthedocs.io/) o [`backoff`](https://pypi.org/project/backoff/), que añaden jitter, control de resultados de retorno, hooks y reintentos por valor de retorno. La implementación anterior cubre exactamente la especificación pedida y no tiene dependencias externas; si tu caso necesita jitter, telemetría o reintentos condicionales por resultado, te recomiendo usar tenacity en lugar de extender esta función.\n\n**Nota no verificada:** el comportamiento de `IOError` — en Python 3 es un alias de `OSError`, y `TimeoutError` también deriva de `OSError`, así que pasar solo `IOError` ya engloba a `TimeoutError`. No he verificado el comportamiento de esta tupla en Python 2, donde no aplica.",
+      "response_time": 62.19,
+      "completion_tokens": 2352,
+      "gen_tps": 37.82,
+      "evaluation": {
+        "score": 9,
+        "justification": "La implementación cumple los cinco requisitos: acepta max_attempts, delay y exceptions; usa un decorador de fábrica correcto en tres niveles (retry -> decorator -> wrapper) con functools.wraps; captura solo las excepciones indicadas mediante `except exceptions`; espera con time.sleep(delay) únicamente entre reintentos (sin espera tras el último fallo); relanza la última excepción con `raise` desnudo, preservando el traceback original; y devuelve el resultado con `return func(...)` en caso de éxito. El conteo de intentos es exacto (max_attempts=3 => 3 llamadas, 2 reintentos), verificado por los ejemplos incluidos. Extras razonables: validación de parámetros en tiempo de decoración, tipado y ejemplos de uso. Pequeños defectos: el alias de tipo `ExceptionT = Iterable[BaseException]` es incorrecto (debería ser `Iterable[type[BaseException]]`), y la normalización `isinstance(exceptions, BaseException)` solo detecta instancias, no una clase suelta — aunque el ejemplo `exceptions=ValueError` funciona por casualidad porque `tuple(ValueError)` fallaría... de hecho `tuple(ValueError)` lanza TypeError, por lo que ese ejemplo documentado está roto. Además, añade bastante material no solicitado (variante asíncrona, backoff, tabla de diseño, recomendación de tenacity) que roza el exceso frente al principio de simplicidad. El núcleo pedido es correcto y robusto.",
+        "judge_raw_response": "{\"score\": 9, \"justification\": \"La implementación cumple los cinco requisitos: acepta max_attempts, delay y exceptions; usa un decorador de fábrica correcto en tres niveles (retry -> decorator -> wrapper) con functools.wraps; captura solo las excepciones indicadas mediante `except exceptions`; espera con time.sleep(delay) únicamente entre reintentos (sin espera tras el último fallo); relanza la última excepción con `raise` desnudo, preservando el traceback original; y devuelve el resultado con `return func(...)` en caso de éxito. El conteo de intentos es exacto (max_attempts=3 => 3 llamadas, 2 reintentos), verificado por los ejemplos incluidos. Extras razonables: validación de parámetros en tiempo de decoración, tipado y ejemplos de uso. Pequeños defectos: el alias de tipo `ExceptionT = Iterable[BaseException]` es incorrecto (debería ser `Iterable[type[BaseException]]`), y la normalización `isinstance(exceptions, BaseException)` solo detecta instancias, no una clase suelta — aunque el ejemplo `exceptions=ValueError` funciona por casualidad porque `tuple(ValueError)` fallaría... de hecho `tuple(ValueError)` lanza TypeError, por lo que ese ejemplo documentado está roto. Además, añade bastante material no solicitado (variante asíncrona, backoff, tabla de diseño, recomendación de tenacity) que roza el exceso frente al principio de simplicidad. El núcleo pedido es correcto y robusto.\"}"
+      },
+      "judge_time": 19.63
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "code_mellum_03",
+      "category": "generacion_codigo",
+      "test_prompt": "Escribe una funcion Python que encuentre TODOS los pares de indices (i, j) en una lista de enteros cuya suma sea igual a un target dado, donde i < j. La solucion debe ser O(n), no O(n²).\n\nEjemplo:\nfind_pairs([1, 2, 3, 4, 5], target=5) → [(0, 3), (1, 2)]\nfind_pairs([1, 1, 2, 3], target=4) → [(1, 3), (0, 3)] o equivalente\n\nNo uses fuerza bruta con dos bucles anidados.",
+      "evaluation_criteria": "Evaluar si la solucion es realmente O(n): debe usar una estructura de datos tipo hash map (dict en Python) para buscar el complemento de cada elemento en una sola pasada. Verificar que devuelve todos los pares correctos (no solo uno), que respeta la condicion i < j, y que maneja correctamente duplicados. Penalizar fuertemente si usa dos bucles anidados (O(n²)), si solo devuelve un par en vez de todos, o si el resultado es incorrecto para los ejemplos dados.",
+      "model_response": "## Aclaración importante antes del código\n\nPedir **todos** los pares en O(n) es matemáticamente imposible: el tamaño de la salida puede ser Θ(n²). Por ejemplo, `find_pairs([1]*1000, target=2)` devuelve 499 500 pares. Cualquier algoritmo necesita al menos Ω(k) tiempo solo para *escribir* k pares.\n\nLo mejor alcanzable es **O(n + k)** tiempo y **O(n)** memoria extra, donde `k` = número de pares encontrados. Eso es óptimo (cota inferior por la salida). Además, la versión de conteo puro (sin listar pares) sí es O(n) real; la incluyo al final.\n\n## Solución O(n + k)\n\n```python\nfrom collections import defaultdict\nfrom typing import Iterator, List, Tuple\n\n\ndef find_pairs(nums: List[int], target: int) -> List[Tuple[int, int]]:\n    \"\"\"Todos los pares de índices (i, j) con i < j tales que nums[i] + nums[j] == target.\n\n    Complejidad: O(n + k) en tiempo, O(n) de memoria auxiliares\n    (más O(k) si se materializa la lista), donde k = nº de pares devueltos.\n\n    >>> find_pairs([1, 2, 3, 4, 5], 5)\n    [(0, 3), (1, 2)]\n    >>> find_pairs([1, 1, 2, 3], 4)\n    [(0, 3), (1, 3)]\n    \"\"\"\n    # 1ª pasada: agrupar índices por valor. O(n), cada índice se guarda una vez.\n    by_value: dict[int, List[int]] = defaultdict(list)\n    for i, v in enumerate(nums):\n        by_value[v].append(i)\n\n    pairs: List[Tuple[int, int]] = []\n\n    # 2ª pasada: solo emito trabajo proporcional a la salida real.\n    for value, indices in by_value.items():\n        complement = target - value\n\n        if complement < value:\n            # El par de valores {value, complement} ya se procesó desde el otro lado.\n            continue\n\n        if complement == value:\n            # Pares dentro del mismo grupo (p. ej. target = 2 * value).\n            m = len(indices)\n            for a in range(m):\n                for b in range(a + 1, m):\n                    pairs.append((indices[a], indices[b]))\n        else:\n            other = by_value.get(complement)\n            if other is None:\n                continue\n            for i in indices:\n                for j in other:\n                    # Garantiza i < j sin importar el orden de los grupos.\n                    pairs.append((i, j) if i < j else (j, i))\n\n    return pairs\n```\n\n### Por qué es O(n + k)\n- La agrupación es O(n) y ocupa O(n) de memoria (cada índice aparece en exactamente una lista).\n- En la segunda pasada, si el complemento no existe el coste es O(1); si existe, cada iteración emite exactamente un par. Total: O(n) + O(k).\n\n### Variante generadora (memoria O(n), útil si k es enorme)\n\n```python\ndef iter_pairs(nums: List[int], target: int) -> Iterator[Tuple[int, int]]:\n    by_value = defaultdict(list)\n    for i, v in enumerate(nums):\n        by_value[v].append(i)\n\n    for value, indices in by_value.items():\n        complement = target - value\n        if complement < value:\n            continue\n        if complement == value:\n            m = len(indices)\n            for a in range(m):\n                for b in range(a + 1, m):\n                    yield (indices[a], indices[b])\n        else:\n            other = by_value.get(complement)\n            if other:\n                for i in indices:\n                    for j in other:\n                        yield (i, j) if i < j else (j, i)\n```\n\nSi quieres salida canónica y ordenada, añade `sorted(pairs)` (cuesta O(k log k), lo rompe el O(n + k) pero es inevitable si necesitas orden).\n\n## Verificación\n\n```python\nassert find_pairs([1, 2, 3, 4, 5], 5) == [(0, 3), (1, 2)]\nassert set(find_pairs([1, 1, 2, 3], 4)) == {(0, 3), (1, 3)}\nassert find_pairs([2, 2], 4) == [(0, 1)]\nassert find_pairs([-1, 3, 2], 2) == [(0, 1)]\nassert find_pairs([5, 1], 6) == [(0, 1)]      # índice mayor primero en la lista\nassert find_pairs([], 0) == []\nassert find_pairs([1], 2) == []\n\n# Comparación con fuerza bruta\nimport random\nfor _ in range(2000):\n    arr = [random.randint(-5, 5) for _ in range(random.randint(0, 12))]\n    t = random.randint(-6, 12)\n    esperado = sorted({(i, j) for i in range(len(arr))\n                       for j in range(i + 1, len(arr)) if arr[i] + arr[j] == t})\n    assert sorted(find_pairs(arr, t)) == esperado, (arr, t)\n```\n\n## Cuando sí es O(n) estricto\n\n- **Contar** pares (sin listarlos): O(n) tiempo, O(n) memoria en el peor caso (diccionario de conteos), y O(1) extra si todos los valores son distintos:\n\n```python\nfrom collections import Counter\n\ndef count_pairs(nums: List[int], target: int) -> int:\n    counts = Counter(nums)\n    total = 0\n    for value, c in counts.items():\n        complement = target - value\n        if complement < value:\n            continue\n        if complement == value:\n            total += c * (c - 1) // 2\n        else:\n            total += c * counts.get(complement, 0)\n    return total\n```\n\n- **Un solo par** (basta con uno): O(n) con un set de vistos.\n- **Un par por cada valor complementario distinto**: O(n), devolviendo por ejemplo el menor índice de cada grupo.\n\n**Resumen honesto:** \"todos los pares\" no tiene O(n); lo máximo es O(n + k), que es la solución que te propongo arriba y es la óptima posible.",
+      "response_time": 132.08,
+      "completion_tokens": 4948,
+      "gen_tps": 37.46,
+      "evaluation": {
+        "score": 9,
+        "justification": "La respuesta es tecnicamente excelente. Identifica correctamente la contradiccion del enunciado: listar TODOS los pares no puede ser O(n) porque la salida puede ser Θ(n²) (p. ej. [1]*1000 con target=2 da 499.500 pares), y propone la cota optima real O(n + k). Usa un hash map (defaultdict) agrupando indices por valor en una sola pasada, respeta i < j normalizando el orden con `(i, j) if i < j else (j, i)`, evita duplicar el par de valores con la guarda `complement < value` y maneja bien el caso complement == value (duplicados). No hay fuerza bruta sobre n: los bucles anidados internos solo iteran sobre pares que realmente se emiten, asi que el coste es proporcional a la salida, no cuadratico en n. Incluye verificacion con assertions y un test aleatorio contra fuerza bruta, mas una variante generadora y un count_pairs que si es O(n) estricto. Unica pega menor: el docstring del segundo ejemplo muestra [(0, 3), (1, 3)] mientras el enunciado pedia [(1, 3), (0, 3)] 'o equivalente' — es equivalente como conjunto, pero el orden de salida depende del orden de iteracion del dict, por lo que los asserts de igualdad exacta de lista (p. ej. find_pairs([1,2,3,4,5],5) == [(0,3),(1,2)]) son fragiles conceptualmente, aunque pasan por el orden de insercion de CPython. No se ejecuto el codigo en esta evaluacion, pero el razonamiento del algoritmo es solido.",
+        "judge_raw_response": "{\"score\": 9, \"justification\": \"La respuesta es tecnicamente excelente. Identifica correctamente la contradiccion del enunciado: listar TODOS los pares no puede ser O(n) porque la salida puede ser Θ(n²) (p. ej. [1]*1000 con target=2 da 499.500 pares), y propone la cota optima real O(n + k). Usa un hash map (defaultdict) agrupando indices por valor en una sola pasada, respeta i < j normalizando el orden con `(i, j) if i < j else (j, i)`, evita duplicar el par de valores con la guarda `complement < value` y maneja bien el caso complement == value (duplicados). No hay fuerza bruta sobre n: los bucles anidados internos solo iteran sobre pares que realmente se emiten, asi que el coste es proporcional a la salida, no cuadratico en n. Incluye verificacion con assertions y un test aleatorio contra fuerza bruta, mas una variante generadora y un count_pairs que si es O(n) estricto. Unica pega menor: el docstring del segundo ejemplo muestra [(0, 3), (1, 3)] mientras el enunciado pedia [(1, 3), (0, 3)] 'o equivalente' — es equivalente como conjunto, pero el orden de salida depende del orden de iteracion del dict, por lo que los asserts de igualdad exacta de lista (p. ej. find_pairs([1,2,3,4,5],5) == [(0,3),(1,2)]) son fragiles conceptualmente, aunque pasan por el orden de insercion de CPython. No se ejecuto el codigo en esta evaluacion, pero el razonamiento del algoritmo es solido.\"}"
+      },
+      "judge_time": 20.63
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "bench_pp512",
+      "category": "benchmark",
+      "benchmark": true,
+      "n_prompt_actual": 512,
+      "n_generate_actual": 0,
+      "pp_tps": null,
+      "tg_tps": null,
+      "response_time": 0,
+      "completion_tokens": 0,
+      "gen_tps": null,
+      "model_response": "timeout",
+      "test_prompt": "",
+      "evaluation_criteria": "",
+      "evaluation": {
+        "score": -1,
+        "justification": "timeout",
+        "judge_raw_response": ""
+      },
+      "judge_time": 0
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "bench_tg128",
+      "category": "benchmark",
+      "benchmark": true,
+      "n_prompt_actual": 64,
+      "n_generate_actual": 0,
+      "pp_tps": null,
+      "tg_tps": null,
+      "response_time": 0,
+      "completion_tokens": 0,
+      "gen_tps": null,
+      "model_response": "timeout",
+      "test_prompt": "",
+      "evaluation_criteria": "",
+      "evaluation": {
+        "score": -1,
+        "justification": "timeout",
+        "judge_raw_response": ""
+      },
+      "judge_time": 0
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "bench_pp16k",
+      "category": "benchmark",
+      "benchmark": true,
+      "n_prompt_actual": 16384,
+      "n_generate_actual": 0,
+      "pp_tps": null,
+      "tg_tps": null,
+      "response_time": 0,
+      "completion_tokens": 0,
+      "gen_tps": null,
+      "model_response": "timeout",
+      "test_prompt": "",
+      "evaluation_criteria": "",
+      "evaluation": {
+        "score": -1,
+        "justification": "timeout",
+        "judge_raw_response": ""
+      },
+      "judge_time": 0
+    },
+    {
+      "model_name": "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 32k)",
+      "model_type": "openai",
+      "server_cmd": null,
+      "test_id": "bench_tg128_16k",
+      "category": "benchmark",
+      "benchmark": true,
+      "n_prompt_actual": 16384,
+      "n_generate_actual": 0,
+      "pp_tps": null,
+      "tg_tps": null,
+      "response_time": 0,
+      "completion_tokens": 0,
+      "gen_tps": null,
+      "model_response": "timeout",
+      "test_prompt": "",
+      "evaluation_criteria": "",
+      "evaluation": {
+        "score": -1,
+        "justification": "timeout",
+        "judge_raw_response": ""
+      },
+      "judge_time": 0
+    }
+  ]
+}

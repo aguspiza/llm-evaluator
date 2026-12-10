@@ -25,12 +25,15 @@ class OpenAIClient:
         temperature: float = 0.7,
         max_tokens: int = 16384,
         stop: Optional[list] = None,
+        sampling: Optional[dict] = None,
     ) -> tuple[str, dict]:
-        """Send a chat completion request and return (content, usage)."""
+        """Send a chat completion request and return (content, usage).
+        sampling: extra request fields (top_p, top_k, min_p, ...) for servers that take them per request."""
         data = {
             "model": model,
             "messages": messages,
             "temperature": temperature,
+            **(sampling or {}),
         }
         if max_tokens > 0:
             data["max_tokens"] = max_tokens

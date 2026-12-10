@@ -89,9 +89,10 @@ def start_server(server_mgr, model_config):
             no_mmproj=model_config.get("no_mmproj", True),
             ctx_size=model_config.get("ctx_size"),
         )
-    elif mtype == "openrouter":
+    elif mtype in ("openrouter", "openai"):
+        # "openai": any OpenAI-compatible server that is already running (base_url)
         return OpenAIClient(
-            base_url="https://openrouter.ai/api/v1",
+            base_url=model_config.get("base_url", "https://openrouter.ai/api/v1"),
             api_key=model_config.get("api_key"),
         )
     return None

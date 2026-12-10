@@ -209,6 +209,7 @@ class Runner:
             temperature=model.get("temperature", 0.7),
             max_tokens=model.get("max_tokens", 2048),
             stop=model.get("stop"),
+            sampling=model.get("sampling"),
         )  # returns (content, usage)
 
     def _save_incremental(self):
