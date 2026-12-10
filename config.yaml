@@ -749,6 +749,16 @@ models:
     sampling: {top_p: 0.95, top_k: 20, min_p: 0.0}
     max_tokens: 32768
 
+  # Same server set up again with --setup --context 131072 --kv q8_0, as the llama.cpp run:
+  # 1978 of 10496 routed experts in VRAM, ~4.9 GB VRAM. pp ~195 t/s (648 and 24.5k tokens), tg ~40 t/s.
+  - name: "Qwen4-35B-A3B UD-IQ2_XXS (PolyStrata GTX1060 128k)"
+    type: openai
+    base_url: "http://127.0.0.1:18080/v1"
+    model: "strata"
+    temperature: 1.0
+    sampling: {top_p: 0.95, top_k: 20, min_p: 0.0}
+    max_tokens: 32768
+
   # openbmb/MiniCPM5-15B-A2.5B (Apache-2.0), official GGUFs local on pc1060; llama.cpp b12992 (card: >= b12847).
   # 28 full-attention layers x 2 KV heads x 128 -> ~28 KiB/token f16; at 128k a q8_0 KV cache needs 1906 MiB of GPU.
   # Thinking-mode sampling from the HF card: temp 1.0, top_p 0.95, min_p 0 (the card insists on --min-p 0).
