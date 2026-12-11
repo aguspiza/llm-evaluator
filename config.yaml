@@ -759,6 +759,19 @@ models:
     sampling: {top_p: 0.95, top_k: 20, min_p: 0.0}
     max_tokens: 32768
 
+  # Same GGUF on Strata (Niko1221/Strata) itself: the official q4_lite CUDA 12 engine 0.1.77 (strata.exe, built for sm_61),
+  # Terminal 0.1.78. Strata's launcher does not offer UD-IQ2_XXS, so it was prepared by hand with Strata's own tools
+  # (qwen4_split_gguf, iq_pack, qwen4_mtp_rt from blk.40) and Control's gguf_engine_args: 128K, --kv int8,
+  # --kv-resident 8192, thinking on (effort high), MTP auto --spec 3. Start it by hand with an SSH tunnel first:
+  #   ssh -L 18083:127.0.0.1:8083 pc1060 'cd ~/AppData/Local/Strata/terminal/current && ./bin/strata.cmd serve --config C:/Users/admin/StrataPrep/qwen4-iq2xxs/strata-qwen4-iq2xxs.json --host 127.0.0.1 --port 8083'
+  - name: "Qwen4-35B-A3B UD-IQ2_XXS (Strata GTX1060 128k)"
+    type: openai
+    base_url: "http://127.0.0.1:18083/v1"
+    model: "qwen4-35b-a3b-ud-iq2_xxs"
+    temperature: 1.0
+    sampling: {top_p: 0.95, top_k: 20, min_p: 0.0}
+    max_tokens: 32768
+
   # openbmb/MiniCPM5-15B-A2.5B (Apache-2.0), official GGUFs local on pc1060; llama.cpp b12992 (card: >= b12847).
   # 28 full-attention layers x 2 KV heads x 128 -> ~28 KiB/token f16; at 128k a q8_0 KV cache needs 1906 MiB of GPU.
   # Thinking-mode sampling from the HF card: temp 1.0, top_p 0.95, min_p 0 (the card insists on --min-p 0).
