@@ -63,6 +63,16 @@ class OpenAIClient:
         response.raise_for_status()
         return response.json().get("timings", {})
 
+    def chat_benchmark(self, prompt: str, max_tokens: int, model: str = "local") -> tuple[dict, dict]:
+        """One chat request for servers without /tokenize and /completion (Strata, PolyStrata).
+        Returns (timings, usage); timings are llama.cpp-style fields if the server sends them."""
+        data = {"model": model, "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": max_tokens, "temperature": 0.0}
+        response = self.client.post("/v1/chat/completions", json=data, timeout=3600)
+        response.raise_for_status()
+        body = response.json()
+        return body.get("timings", {}), body.get("usage", {})
+
     def health_check(self) -> bool:
         """Check if the server is ready."""
         try:

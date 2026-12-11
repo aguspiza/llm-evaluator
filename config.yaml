@@ -762,12 +762,38 @@ models:
   # Same GGUF on Strata (Niko1221/Strata) itself: the official q4_lite CUDA 12 engine 0.1.77 (strata.exe, built for sm_61),
   # Terminal 0.1.78. Strata's launcher does not offer UD-IQ2_XXS, so it was prepared by hand with Strata's own tools
   # (qwen4_split_gguf, iq_pack, qwen4_mtp_rt from blk.40) and Control's gguf_engine_args: 128K, --kv int8,
-  # --kv-resident 8192, thinking on (effort high), MTP auto --spec 3. Start it by hand with an SSH tunnel first:
-  #   ssh -L 18083:127.0.0.1:8083 pc1060 'cd ~/AppData/Local/Strata/terminal/current && ./bin/strata.cmd serve --config C:/Users/admin/StrataPrep/qwen4-iq2xxs/strata-qwen4-iq2xxs.json --host 127.0.0.1 --port 8083'
+  # --kv-resident 8192, thinking on (effort high), MTP auto --spec 3. It serves on the LAN like PolyStrata
+  # (0.0.0.0:8082, no API key). The UD-IQ2_XXS files and this prep were deleted on 2026-12-11 for GSQ-RCO below.
   - name: "Qwen4-35B-A3B UD-IQ2_XXS (Strata GTX1060 128k)"
     type: openai
-    base_url: "http://127.0.0.1:18083/v1"
+    base_url: "http://pc1060.intra:8082/v1"
     model: "qwen4-35b-a3b-ud-iq2_xxs"
+    temperature: 1.0
+    sampling: {top_p: 0.95, top_k: 20, min_p: 0.0}
+    max_tokens: 32768
+
+  # ISTA-DASLab's GSQ-RCO-IQ3_XXS (3.25 bpw, 15.54 GB; Apache-2.0) on Strata, installed by Strata itself on pc1060:
+  #   strata launch --model GSQ-RCO-IQ3_XXS --family qwen4-35b-a3b --context 128k --kv int8 --vision off
+  #     --access lan --port 8082 --no-api-key --save-preset qwen4-gsq-iq3xxs
+  # PLE table: Unsloth's Q8_0 shard (21.8 GB). MTP from blk.40 inside the file. Start it again on pc1060 with
+  #   strata launch --preset qwen4-gsq-iq3xxs   (stop PolyStrata first: same port, same card)
+  - name: "Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (Strata GTX1060 128k)"
+    type: openai
+    base_url: "http://pc1060.intra:8082/v1"
+    model: "qwen4-35b-a3b-gsq-rco-iq3_xxs"
+    temperature: 1.0
+    sampling: {top_p: 0.95, top_k: 20, min_p: 0.0}
+    max_tokens: 32768
+
+  # Same GSQ-RCO-IQ3_XXS files on PolyStrata (3649b66, the pascal-build strata-poly of the earlier runs), hard-linked
+  # from Strata's download (shard 1 is ISTA's Dec-7 revision, which differs from PolyStrata's pin only in blk.40):
+  #   setup.py --family qwen4-gsq --model IQ3_XXS --gguf-dir <folder> --context 131072 --kv q8_0 --vision no
+  # Embedded MTP on. allowed_hosts pc1060.intra added by hand. Start it on pc1060 (stop Strata first: same port):
+  #   C:\Users\admin\PolyStrata\terminal\run-qwen4-gsq-iq3_xxs.bat
+  - name: "Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (PolyStrata GTX1060 128k)"
+    type: openai
+    base_url: "http://pc1060.intra:8082/v1"
+    model: "qwen4-35b-a3b-gsq-rco-iq3_xxs"
     temperature: 1.0
     sampling: {top_p: 0.95, top_k: 20, min_p: 0.0}
     max_tokens: 32768

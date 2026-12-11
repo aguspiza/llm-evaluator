@@ -1,6 +1,8 @@
 import json
 import os
+import httpx
 import time
+import uuid
 from typing import List, Dict, Any, Optional
 from llm_evaluator.client import OpenAIClient
 from llm_evaluator.evaluator import Evaluator
@@ -114,9 +116,14 @@ class Runner:
         print(f"\n  [{current}/{total}] Benchmark: {test['id']} (prompt={n_prompt}, gen={n_generate})")
         client = model["client"]
         try:
-            tokens = client.tokenize(_SYNTH_TEXT)[:n_prompt]
-            prompt = client.detokenize(tokens)
-            timings = client.benchmark(prompt, n_predict=n_generate)
+            try:
+                tokens = client.tokenize(_SYNTH_TEXT)[:n_prompt]
+                prompt = client.detokenize(tokens)
+                timings = client.benchmark(prompt, n_predict=n_generate)
+            except httpx.HTTPStatusError as e:
+                if e.response.status_code != 404:
+                    raise
+                timings = self._chat_benchmark(model, n_prompt, n_generate)
             pp_tps = timings.get("prompt_per_second")
             tg_tps = timings.get("predicted_per_second") if n_generate > 0 else None
             elapsed = (timings.get("prompt_ms", 0) + timings.get("predicted_ms", 0)) / 1000
@@ -153,6 +160,24 @@ class Runner:
             "evaluation": {"score": -1, "justification": summary, "judge_raw_response": ""},
             "judge_time": 0,
         }
+
+    def _chat_benchmark(self, model, n_prompt: int, n_generate: int) -> dict:
+        """Benchmark through /v1/chat/completions when the server has no /tokenize.
+        The prompt is cut by characters with a chars-per-token ratio measured once per model;
+        a random prefix keeps the server from reusing a cached prompt. prompt_n is the
+        server's own count of prompt tokens (usage), so the report shows the real size."""
+        client = model["client"]
+        name = model.get("model", "local")
+        if "_chars_per_token" not in model:
+            sample = _SYNTH_TEXT[:4000]
+            _, base = client.chat_benchmark(f"{uuid.uuid4().hex} x", 1, name)
+            _, full = client.chat_benchmark(f"{uuid.uuid4().hex} {sample}", 1, name)
+            model["_chars_per_token"] = len(sample) / max(1, full["prompt_tokens"] - base["prompt_tokens"])
+        prompt = f"{uuid.uuid4().hex} " + _SYNTH_TEXT[:int(n_prompt * model["_chars_per_token"])]
+        timings, usage = client.chat_benchmark(prompt, max(1, n_generate), name)
+        timings = dict(timings)
+        timings["prompt_n"] = usage.get("prompt_tokens", timings.get("prompt_n", 0))
+        return timings
 
     def evaluate_responses(self) -> List[Dict[str, Any]]:
         """Phase 2: judge all collected responses (requires judge_client set)."""
