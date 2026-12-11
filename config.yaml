@@ -380,6 +380,41 @@ models:
     extra_args: ["--jinja"]
     max_tokens: 8192
 
+  # Nanbeige4.3-3B (looped transformer, 22 layers x 2 loops), official GGUF.
+  # Needs llama.cpp with the "nanbeige" arch + num_loops (official b13098 has it).
+  # Card sampling for reasoning/chat: temp 0.6, top_p 0.95, top_k 20 (no min_p,
+  # so 0). Q6_K is the card's recommended quant; card recommends f16 KV by default.
+  - name: "Nanbeige4.3-3B Q6_K (Local ryzen7 CPU)"
+    type: local
+    hf_repo: "Nanbeige/Nanbeige4.3-3B-GGUF:Q6_K"
+    port: 8082
+    exe: "~/Downloads/llama-b13098-bin-win-cpu-x64/llama-server.exe"
+    ctk: "f16"
+    ctv: "f16"
+    ctx_size: 32768
+    temperature: 0.6
+    extra_args: ["-fa", "on", "--jinja", "--reasoning-format", "deepseek",
+                 "--top-p", "0.95", "--top-k", "20", "--min-p", "0"]
+    max_tokens: 24576
+
+  # Same model on the GTX 1060, fully in VRAM (--fit off: fail instead of spilling).
+  # KV is per logical layer (44 = 22 x 2 loops): q8_0 at 32k ~2.9 GB. Q6_K (3.0 GB on
+  # GPU) doesn't fit with it; Q4_K_M (~2.1 GB) does, ~5.6 GB total. Card: Q4_K_M
+  # supports q8_0/q8_0 KV.
+  - name: "Nanbeige4.3-3B Q4_K_M (Remote pc1060)"
+    type: remote
+    host: "admin@pc1060.intra"
+    hf_repo: "Nanbeige/Nanbeige4.3-3B-GGUF:Q4_K_M"
+    port: 8082
+    exe: "~/Downloads/llama-b13098-cuda-12.4/llama-server.exe"
+    ctk: "q8_0"
+    ctv: "q8_0"
+    ctx_size: 32768
+    temperature: 0.6
+    extra_args: ["-ngl", "99", "-fa", "on", "--fit", "off", "--jinja", "-np", "1",
+                 "--reasoning-format", "deepseek", "--top-p", "0.95", "--top-k", "20", "--min-p", "0"]
+    max_tokens: 24576
+
   # GGUF oficial de openbmb. Sampling recomendado en la ficha: temp 1.0,
   # top_p 0.95, min_p 0. La ficha sugiere repetition_penalty 1.05 solo si
   # aparecen repeticiones. max_tokens alto porque es un modelo de thinking.
@@ -725,7 +760,9 @@ models:
     # (same tg as Q4_K_M: IQ2 dequant is CPU-bound). MTP gave only tg ~15.5 here, so it is off.
     # --load-mode none instead of mmap+mlock (llama.cpp warns about -ot to CPU with mmap):
     # bench pp512/pp16k 270/272 -> 324/305 t/s, same tg; ~14 GB private RAM.
-    exe: "~/Downloads/llama-b12992-cuda-12.4/llama-server.exe"
+    # b12992 with CUDA graphs enabled on Pascal (aguspiza/llama.cpp branch pascal-cuda-graphs-b12992,
+    # only ggml-cuda.dll swapped): tg ~+3-6% vs neighboring control runs (16.95 vs 15.9, 14.78 vs 13.9 t/s), same pp.
+    exe: "~/Downloads/llama-b12992-cudagraphs-cuda-12.4/llama-server.exe"
     ctk: "q8_0"
     ctv: "q8_0"
     ctx_size: 131072
